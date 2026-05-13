@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>배드민턴 운영 _ made by. 장준수</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --sub:#6b7280;
+      --line:#e5e7eb;
+      --primary:#2563eb;
+      --primary-hover:#1d4ed8;
+      --success:#16a34a;
+      --success-hover:#15803d;
+      --danger:#ef4444;
+      --danger-hover:#dc2626;
+      --warn:#f59e0b;
+      --warn-hover:#d97706;
+      --secondary:#64748b;
+      --secondary-hover:#475569;
+      --shadow:0 10px 24px rgba(15,23,42,0.08);
+      --radius:16px;
+      --info:#eff6ff;
+      --info-border:#bfdbfe;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, "Noto Sans KR", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .container{
+      max-width:1500px;
+      margin:0 auto;
+      padding:16px;
+    }
+    .page-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+    .title-wrap h1{
+      margin:0;
+      font-size:28px;
+      font-weight:800;
+    }
+    .title-wrap p{
+      margin:8px 0 0;
+      color:var(--sub);
+      font-size:14px;
+    }
+    .install-tip{
+      font-size:12px;
+      color:#1d4ed8;
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      padding:8px 10px;
+      border-radius:12px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:420px 1fr;
+      gap:18px;
+      align-items:start;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid #eef2f7;
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      margin-bottom:16px;
+    }
+    .card h2{
+      margin:0 0 12px;
+      font-size:18px;
+    }
+    .sub-text{
+      color:var(--sub);
+      font-size:13px;
+      margin:0 0 12px;
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .row > *{
+      flex:1;
+      min-width:0;
+    }
+    input, select, button{
+      width:100%;
+      border-radius:12px;
+      border:1px solid var(--line);
+      padding:11px 12px;
+      font-size:14px;
+      font-family:inherit;
+    }
+    input, select{
+      background:#fff;
+      color:var(--text);
+    }
+    button{
+      cursor:pointer;
+      border:none;
+      color:#fff;
+      font-weight:700;
+    }
+    button:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+    }
+    .btn-primary{background:var(--primary)}
+    .btn-primary:hover{background:var(--primary-hover)}
+    .btn-success{background:var(--success)}
+    .btn-success:hover{background:var(--success-hover)}
+    .btn-danger{background:var(--danger)}
+    .btn-danger:hover{background:var(--danger-hover)}
+    .btn-warn{background:var(--warn)}
+    .btn-warn:hover{background:var(--warn-hover)}
+    .btn-secondary{background:var(--secondary)}
+    .btn-secondary:hover{background:var(--secondary-hover)}
+    .btn-sm{
+      width:auto;
+      padding:8px 10px;
+      font-size:12px;
+      border-radius:10px;
+    }
+    .section-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .queue-limit{
+      font-size:12px;
+      color:#92400e;
+      background:#fff7ed;
+      border:1px solid #fed7aa;
+      padding:7px 10px;
+      border-radius:10px;
+    }
+    .court-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(280px,1fr));
+      gap:14px;
+    }
+    .court-box,.queue-box{
+      background:#fff;
+      border:1px solid #eef2f7;
+      border-radius:16px;
+      padding:14px;
+    }
+    .court-box{
+      transition:background-color .35s ease,border-color .35s ease,box-shadow .35s ease,transform .35s ease;
+    }
+    .court-box.just-assigned{
+      background:linear-gradient(180deg, #ecfdf5 0%, #f0fdf4 100%);
+      border:2px solid #22c55e;
+      box-shadow:0 12px 28px rgba(34,197,94,.18);
+    }
+    .court-box.just-assigned .court-name{
+      color:#166534;
+    }
+    .court-box.just-assigned .player-chip{
+      background:#f7fff9;
+      border:1px solid #bbf7d0;
+    }
+    .court-head,.queue-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      margin-bottom:10px;
+    }
+    .court-name,.queue-name{
+      font-weight:800;
+      font-size:16px;
+    }
+    .meta{
+      color:var(--sub);
+      font-size:12px;
+    }
+    .players{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+      margin:12px 0;
+    }
+    .player-chip{
+      background:#f8fbff;
+      border:1px solid #dbeafe;
+      border-radius:14px;
+      padding:10px;
+      min-height:72px;
+    }
+    .player-no{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:26px;
+      height:26px;
+      border-radius:999px;
+      background:#111827;
+      color:#fff;
+      font-size:12px;
+      font-weight:800;
+      margin-right:6px;
+    }
+    .chip-row{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:32px;
+      height:26px;
+      padding:0 10px;
+      border-radius:999px;
+      color:#fff;
+      font-size:12px;
+      font-weight:800;
+    }
+    .gender{
+      background:#0f172a;
+      color:#fff;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+    }
+    .time-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:46px;
+      height:26px;
+      padding:0 10px;
+      border-radius:999px;
+      background:#e0f2fe;
+      color:#0369a1;
+      font-size:12px;
+      font-weight:800;
+    }
+    .partner-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:0 10px;
+      height:24px;
+      border-radius:999px;
+      background:#7c3aed;
+      color:#fff;
+      font-size:11px;
+      font-weight:800;
+    }
+    .helper-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:0 10px;
+      height:24px;
+      border-radius:999px;
+      background:#0f766e;
+      color:#fff;
+      font-size:11px;
+      font-weight:800;
+    }
+    .new-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:0 10px;
+      height:24px;
+      border-radius:999px;
+      background:#16a34a;
+      color:#fff;
+      font-size:11px;
+      font-weight:800;
+      box-shadow:0 4px 10px rgba(22,163,74,.25);
+    }
+    .status{
+      display:inline-block;
+      padding:5px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+    }
+    .s-waiting{background:#e0f2fe;color:#0369a1}
+    .s-queued{background:#fef3c7;color:#92400e}
+    .s-playing{background:#dcfce7;color:#166534}
+    .table-wrap{
+      overflow-x:auto;
+      border:1px solid #eef2f7;
+      border-radius:14px;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+    th,td{
+      padding:12px 10px;
+      border-bottom:1px solid #eef2f7;
+      text-align:left;
+      white-space:nowrap;
+    }
+    th{
+      background:#f8fafc;
+      font-size:13px;
+      color:#475569;
+    }
+    .inline-actions{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .queue-list{
+      display:grid;
+      gap:12px;
+    }
+    .queue-order{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .empty{
+      text-align:center;
+      padding:18px;
+      border-radius:14px;
+      background:#f8fafc;
+      color:#94a3b8;
+      font-size:14px;
+      border:1px dashed #cbd5e1;
+    }
+    .name-suggestions{
+      margin-top:8px;
+      border:1px solid #dbeafe;
+      background:#fff;
+      border-radius:12px;
+      overflow:hidden;
+    }
+    .suggest-item{
+      padding:10px 12px;
+      border-bottom:1px solid #eef2f7;
+      cursor:pointer;
+    }
+    .suggest-item:last-child{border-bottom:none}
+    .suggest-item:hover{background:#f8fbff}
+    .suggest-name{
+      font-weight:800;
+      font-size:14px;
+      margin-bottom:4px;
+    }
+    .suggest-meta{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .composer-wrap{display:grid;gap:12px}
+    .composer-slots{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+    }
+    .compose-slot{
+      min-height:120px;
+      border:2px dashed #cbd5e1;
+      border-radius:16px;
+      background:#fbfdff;
+      padding:10px;
+    }
+    .slot-title{
+      font-size:12px;
+      color:#475569;
+      font-weight:800;
+      margin-bottom:8px;
+    }
+    .slot-filled{
+      background:#fff;
+      border:1px solid #dbeafe;
+      border-radius:12px;
+      padding:10px;
+    }
+    .slot-remove{margin-top:8px}
+    .waiting-pool{
+      display:grid;
+      gap:10px;
+      max-height:430px;
+      overflow-y:auto;
+    }
+    .pool-card,.modal-player-card{
+      border-radius:16px;
+      padding:12px;
+      cursor:pointer;
+      border:1px solid #eef2f7;
+      background:#fff;
+    }
+    .pool-head{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:8px;
+      font-weight:800;
+      flex-wrap:wrap;
+    }
+    .pool-meta{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .filter-box{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+    }
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      padding:16px;
+    }
+    .modal-backdrop.open{display:flex}
+    .modal{
+      width:min(980px,100%);
+      max-height:90vh;
+      overflow:auto;
+      background:#fff;
+      border-radius:20px;
+      padding:18px;
+    }
+    .modal-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .modal-title{
+      font-size:20px;
+      font-weight:800;
+    }
+    .modal-players-grid{
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:10px;
+    }
+    .two-col{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .large-profile{
+      background:#f8fbff;
+      border:1px solid #dbeafe;
+      border-radius:18px;
+      padding:16px;
+    }
+    .large-profile-name{
+      font-size:20px;
+      font-weight:900;
+    }
+    .large-profile-meta{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:8px;
+    }
+    .large-profile-stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+    .profile-stat{
+      background:#fff;
+      border:1px solid #e5efff;
+      border-radius:14px;
+      padding:12px;
+    }
+    .profile-stat .k{
+      font-size:12px;
+      color:#64748b;
+      font-weight:700;
+      margin-bottom:6px;
+    }
+    .profile-stat .v{
+      font-size:18px;
+      font-weight:900;
+    }
+    .helper-chip-wrap{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:8px;
+    }
+    .helper-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      background:#f0fdfa;
+      border:1px solid #99f6e4;
+      color:#115e59;
+      border-radius:999px;
+      padding:7px 12px;
+      font-size:13px;
+      font-weight:800;
+    }
+    .helper-panel{
+      background:#f0fdfa;
+      border:1px solid #99f6e4;
+      border-radius:16px;
+      padding:14px;
+    }
+    .top-rest-box{
+      background:#eff6ff;
+      border:1px solid var(--info-border);
+      border-radius:16px;
+      padding:14px;
+    }
+    .top-rest-list{
+      display:grid;
+      gap:8px;
+      margin-top:10px;
+    }
+    .top-rest-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      background:#fff;
+      border:1px solid #dbeafe;
+      border-radius:12px;
+      padding:10px 12px;
+    }
+    .accordion-btn{
+      width:100%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      background:#dbeafe;
+      color:#1d4ed8;
+      border:1px solid #bfdbfe;
+      border-radius:12px;
+      padding:12px 14px;
+      font-weight:800;
+    }
+    .composer-warning{
+      border-radius:14px;
+      padding:12px 14px;
+      font-size:13px;
+      font-weight:700;
+      background:#fff7ed;
+      border:1px solid #fed7aa;
+      color:#9a3412;
+    }
+    .composer-warning.level-3{
+      background:#fff1f2;
+      border-color:#fda4af;
+      color:#be123c;
+    }
+    .composer-warning.level-4{
+      background:#fef2f2;
+      border-color:#f87171;
+      color:#b91c1c;
+    }
+    .hidden{display:none !important}
+    .grade-S.male{background:#111827}
+    .grade-Aplus.male{background:#dc2626}
+    .grade-A.male{background:#ef4444}
+    .grade-Bplus.male{background:#ea580c}
+    .grade-B.male{background:#f97316}
+    .grade-Cplus.male{background:#16a34a}
+    .grade-C.male{background:#22c55e}
+    .grade-Dplus.male{background:#2563eb}
+    .grade-D.male{background:#3b82f6}
+    .grade-Eplus.male{background:#7c3aed}
+    .grade-E.male{background:#8b5cf6}
+    .grade-S.female{background:#d1d5db;color:#111827}
+    .grade-Aplus.female{background:#fecaca;color:#7f1d1d}
+    .grade-A.female{background:#fca5a5;color:#7f1d1d}
+    .grade-Bplus.female{background:#fed7aa;color:#7c2d12}
+    .grade-B.female{background:#fdba74;color:#7c2d12}
+    .grade-Cplus.female{background:#bbf7d0;color:#14532d}
+    .grade-C.female{background:#86efac;color:#14532d}
+    .grade-Dplus.female{background:#bfdbfe;color:#1e3a8a}
+    .grade-D.female{background:#93c5fd;color:#1e3a8a}
+    .grade-Eplus.female{background:#ddd6fe;color:#4c1d95}
+    .grade-E.female{background:#c4b5fd;color:#4c1d95}
+    @media (max-width:1100px){
+      .grid{grid-template-columns:1fr}
+      .court-grid{grid-template-columns:1fr}
+      .filter-box,.two-col,.large-profile-stats,.modal-players-grid{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:640px){
+      .players,.composer-slots,.filter-box,.two-col,.large-profile-stats,.modal-players-grid{grid-template-columns:1fr}
+      .title-wrap h1{font-size:22px}
+      .container{padding:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="page-header">
+      <div class="title-wrap">
+        <h1>배드민턴 운영 _ made by. 장준수</h1>
+        <p id="headerSubText">개인용 앱 · 2코트 · 대기1~대기2</p>
+      </div>
+      <div class="install-tip">GitHub Pages 단일파일 안정화 버전</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>참가자 추가</h2>
+          <div class="sub-text">이름 / 급수 / 성별 정보를 등록합니다.</div>
+          <div class="row">
+            <input id="nameInput" type="text" placeholder="이름 입력" autocomplete="off" />
+          </div>
+          <div id="nameSuggestArea"></div>
+          <div class="row">
+            <select id="gradeModeInput">
+              <option value="rank">급수 표시: 조 방식</option>
+              <option value="label">급수 표시: 설명 방식</option>
+            </select>
+          </div>
+          <div class="row">
+            <select id="gradeInput"></select>
+            <select id="genderInput">
+              <option value="남">남</option>
+              <option value="여">여</option>
+            </select>
+            <button class="btn-primary" id="addParticipantBtn">추가</button>
+          </div>
+
+          <div class="helper-panel" style="margin-top:12px;">
+            <div style="font-weight:800;margin-bottom:8px;">운영 도우미 이름</div>
+            <div class="row">
+              <input id="helperNameInput" type="text" placeholder="운영 도우미 이름 입력" />
+              <button class="btn-secondary" id="addHelperBtn">이름 추가</button>
+            </div>
+            <div id="helperNameArea" class="helper-chip-wrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-top">
+            <h2 style="margin:0;">다음 경기 편성</h2>
+            <div class="queue-limit" id="queueLimitBadge">대기열 최대 2경기</div>
+          </div>
+          <div class="sub-text">대기 선수 카드를 눌러 빈 슬롯에 넣어 편성합니다.</div>
+
+          <div class="composer-wrap" style="margin-top:12px;">
+            <div class="composer-slots" id="composerSlots"></div>
+            <div id="composerDuplicateNotice"></div>
+
+            <div class="row">
+              <button class="btn-success" id="addQueueBtn">대기열 추가</button>
+              <button class="btn-secondary" id="resetComposerBtn">편성 초기화</button>
+            </div>
+
+            <div class="row">
+              <button class="btn-primary" id="randomMatchBtn">랜덤 매칭</button>
+            </div>
+
+            <div class="top-rest-box">
+              <button class="accordion-btn" id="topRestToggleBtn" type="button">
+                <span>가장 오래 쉰 선수</span>
+                <span id="topRestArrow">▼</span>
+              </button>
+              <div id="topRestContent" class="hidden">
+                <div id="topRestedArea" class="top-rest-list"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-top" style="margin-bottom:8px;">
+                <div style="font-weight:800;">대기 선수 풀</div>
+                <div class="inline-actions">
+                  <button class="btn-primary btn-sm" id="openWaitingModalBtn">전체 화면 보기</button>
+                </div>
+              </div>
+              <div id="waitingPool" class="waiting-pool"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>참가자 목록</h2>
+          <div class="row">
+            <input id="searchInput" type="text" placeholder="이름 검색" />
+          </div>
+          <div class="row">
+            <select id="statusFilter">
+              <option value="">전체 상태</option>
+              <option value="waiting">대기</option>
+              <option value="queued">예약</option>
+              <option value="playing">경기중</option>
+            </select>
+            <select id="gradeFilter"></select>
+            <select id="genderFilter">
+              <option value="">전체 성별</option>
+              <option value="남">남</option>
+              <option value="여">여</option>
+            </select>
+          </div>
+          <div class="row">
+            <button class="btn-danger" id="clearParticipantsBtn">전체 선수 삭제</button>
+            <button class="btn-warn" id="resetWaitingBtn">대기시간 초기화</button>
+            <button class="btn-danger" id="resetAppBtn">데이터 리셋</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>번호</th>
+                  <th>이름</th>
+                  <th>급수</th>
+                  <th>성별</th>
+                  <th>상태</th>
+                  <th>게임수</th>
+                  <th>대기(분)</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody id="participantTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-top">
+            <h2 style="margin:0;">파트너 묶음</h2>
+            <div class="queue-limit" id="partnerLimitBadge">파트너 0 / 50팀</div>
+          </div>
+          <div class="sub-text">둘 다 대기 상태면 한 명을 편성할 때 다른 한 명도 자동으로 같이 편성합니다.</div>
+          <div class="row">
+            <select id="partnerPlayer1"></select>
+            <select id="partnerPlayer2"></select>
+          </div>
+          <div class="row">
+            <button class="btn-primary" id="addPartnerBtn">파트너 팀 추가</button>
+            <button class="btn-danger" id="clearPartnerBtn">전체 파트너 삭제</button>
+          </div>
+          <div id="partnerArea" class="queue-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-top">
+            <h2 style="margin:0;">모임 저장 / 불러오기</h2>
+            <div class="queue-limit">최대 10개</div>
+          </div>
+          <div class="sub-text">자주 가는 모임 참가자 명단을 저장하고 다시 불러올 수 있습니다.</div>
+          <div class="row">
+            <input id="groupNameInput" type="text" placeholder="모임 이름 입력" />
+            <button class="btn-primary" id="saveGroupBtn">현재 명단 저장</button>
+          </div>
+          <div class="row">
+            <select id="groupPresetLimitSelect">
+              <option value="3">3개</option>
+              <option value="4">4개</option>
+              <option value="5">5개</option>
+              <option value="6">6개</option>
+              <option value="7">7개</option>
+              <option value="8">8개</option>
+              <option value="9">9개</option>
+              <option value="10">10개</option>
+            </select>
+          </div>
+          <div id="groupPresetArea" class="queue-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-top">
+            <h2 style="margin:0;">백업 / 복원</h2>
+            <div class="sub-text" style="margin:0;">JSON 파일</div>
+          </div>
+          <div class="row">
+            <button class="btn-primary" id="downloadBackupBtn">백업 다운로드</button>
+            <button class="btn-secondary" id="importBackupBtn">백업 불러오기</button>
+            <input id="backupFileInput" type="file" accept=".json,application/json" style="display:none" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="section-top">
+            <h2 style="margin:0;">운영 설정 / 코트 현황</h2>
+            <div class="row" style="margin:0;">
+              <select id="courtCountSelect">
+                <option value="2">2코트</option>
+                <option value="3">3코트</option>
+                <option value="4">4코트</option>
+                <option value="5">5코트</option>
+                <option value="6">6코트</option>
+                <option value="7">7코트</option>
+                <option value="8">8코트</option>
+                <option value="9">9코트</option>
+                <option value="10">10코트</option>
+              </select>
+              <select id="queueLimitSelect">
+                <option value="2">대기 2</option>
+                <option value="3">대기 3</option>
+                <option value="4">대기 4</option>
+                <option value="5">대기 5</option>
+                <option value="6">대기 6</option>
+                <option value="7">대기 7</option>
+                <option value="8">대기 8</option>
+                <option value="9">대기 9</option>
+                <option value="10">대기 10</option>
+              </select>
+            </div>
+          </div>
+          <div class="sub-text">경기 종료 후 자동 입장은 하지 않고, 대기열에서 빈 코트로 직접 배정합니다.</div>
+
+          <div class="helper-panel" style="margin-bottom:12px;">
+            <div style="font-weight:800;margin-bottom:8px;">운영 도우미</div>
+            <div class="sub-text" style="margin-bottom:8px;">코트 운영 참고용 이름 표시입니다.</div>
+            <div id="helperQuickArea" class="helper-chip-wrap"></div>
+          </div>
+
+          <div id="courtArea" class="court-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-top">
+            <h2 style="margin:0;">대기열</h2>
+            <div class="sub-text" id="queueSubText" style="margin:0;">대기1 ~ 대기2 / 코트 지정 가능</div>
+          </div>
+          <div id="queueArea" class="queue-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-top">
+            <h2 style="margin:0;">운영 데이터 / 경기 로그</h2>
+            <button class="btn-danger btn-sm" id="resetMatchLogsBtn">경기기록 초기화</button>
+          </div>
+          <div class="filter-box" style="margin-bottom:12px;">
+            <select id="logLimitFilter">
+              <option value="10">최근 10건</option>
+              <option value="20">최근 20건</option>
+              <option value="50">최근 50건</option>
+              <option value="9999">전체</option>
+            </select>
+            <input id="logPlayerSearch" type="text" placeholder="로그에서 선수 이름 검색" />
+            <select id="logCourtFilter">
+              <option value="">전체 코트</option>
+              <option value="1">코트 1</option>
+              <option value="2">코트 2</option>
+              <option value="3">코트 3</option>
+              <option value="4">코트 4</option>
+              <option value="5">코트 5</option>
+              <option value="6">코트 6</option>
+              <option value="7">코트 7</option>
+              <option value="8">코트 8</option>
+              <option value="9">코트 9</option>
+              <option value="10">코트 10</option>
+            </select>
+            <select id="logTypeFilter">
+              <option value="">전체 스타일</option>
+              <option value="men">남복</option>
+              <option value="women">여복</option>
+              <option value="mixed">혼복</option>
+              <option value="other">전체</option>
+            </select>
+          </div>
+          <div id="statsArea" class="queue-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="playerDetailModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">선수 상세 정보</div>
+        <button class="btn-secondary btn-sm" id="closePlayerModalBtn">닫기</button>
+      </div>
+      <div id="playerDetailBody"></div>
+    </div>
+  </div>
+
+  <div id="waitingPoolModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">대기 선수 전체 화면</div>
+        <button class="btn-secondary btn-sm" id="closeWaitingModalBtn">닫기</button>
+      </div>
+      <div class="row">
+        <input id="waitingModalSearch" type="text" placeholder="이름 검색" />
+        <select id="waitingModalGrade"></select>
+        <select id="waitingModalGender">
+          <option value="">전체 성별</option>
+          <option value="남">남</option>
+          <option value="여">여</option>
+        </select>
+      </div>
+      <div id="waitingPoolModalList" class="modal-players-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "badminton_private_app_jjs_stable_v1";
+    const ADMIN_PASSWORD = "001018";
+    const JUST_ASSIGNED_HIGHLIGHT_MS = 20000;
+    const WAITING_MODAL_ENABLE_MS = 30000;
+    const validGrades = ["S","A+","A","B+","B","C+","C","D+","D","E+","E"];
+    const gradeOrder = {"S":1,"A+":2,"A":3,"B+":4,"B":5,"C+":6,"C":7,"D+":8,"D":9,"E+":10,"E":11};
+    const descriptiveGradeMap = { advanced:"A", high:"B", middle:"C", beginner:"D" };
+    const reverseDescriptiveLabelMap = { A:"급수자", B:"상급자", C:"중급자", D:"초보자" };
+
+    let state = getInitialState();
+    let waitingModalIdleTimer = null;
+    let courtHighlightRefreshTimer = null;
+
+    function getInitialState(){
+      return {
+        participants: [],
+        helperNames: [],
+        courtCount: 2,
+        queueLimit: 2,
+        courts: createCourts(2),
+        queue: [],
+        participantHistory: [],
+        matchComposer: [null, null, null, null],
+        partnerTeams: [],
+        groupPresets: [],
+        groupPresetLimit: 5,
+        recentMatches: [],
+        matchSequence: 0,
+        courtStats: {},
+        gradeMode: "rank",
+        topRestExpanded: false
+      };
+    }
+
+    function uid(){
+      return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    }
+
+    function now(){
+      return new Date().toISOString();
+    }
+
+    function createCourts(count){
+      const arr = [];
+      for(let i=1;i<=count;i++){
+        arr.push({id:i, match:null});
+      }
+      return arr;
+    }
+
+    function normalizeOldGrade(grade){
+      const map = {
+        "A급":"A","B급":"B","C급":"C","D급":"D","E급":"E",
+        "S조":"S","A+조":"A+","A조":"A","B+조":"B+","B조":"B","C+조":"C+","C조":"C","D+조":"D+","D조":"D","E+조":"E+","E조":"E",
+        "급수자":"A","상급자":"B","중급자":"C","초보자":"D"
+      };
+      return validGrades.indexOf(grade) >= 0 ? grade : (map[grade] || "C");
+    }
+
+    function normalizeState(data){
+      const base = getInitialState();
+      const safe = data && typeof data === "object" ? data : base;
+
+      let courtCount = Number(safe.courtCount);
+      if([2,3,4,5,6,7,8,9,10].indexOf(courtCount) === -1) courtCount = 2;
+
+      let queueLimit = Number(safe.queueLimit);
+      if([2,3,4,5,6,7,8,9,10].indexOf(queueLimit) === -1) queueLimit = 2;
+
+      let groupPresetLimit = Number(safe.groupPresetLimit);
+      if([3,4,5,6,7,8,9,10].indexOf(groupPresetLimit) === -1) groupPresetLimit = 5;
+
+      const participants = Array.isArray(safe.participants) ? safe.participants.map(function(p){
+        return {
+          id: p.id || uid(),
+          name: p.name || "",
+          grade: normalizeOldGrade(p.grade),
+          gender: p.gender === "여" ? "여" : "남",
+          status: ["waiting","queued","playing"].indexOf(p.status) >= 0 ? p.status : "waiting",
+          gamesPlayed: typeof p.gamesPlayed === "number" ? p.gamesPlayed : 0,
+          lastStateChange: p.lastStateChange || now(),
+          createdAt: p.createdAt || now()
+        };
+      }) : [];
+
+      const courts = [];
+      for(let i=1;i<=courtCount;i++){
+        const oldCourt = Array.isArray(safe.courts) ? safe.courts[i-1] : null;
+        courts.push({id:i, match:oldCourt && oldCourt.match ? oldCourt.match : null});
+      }
+
+      return {
+        participants: participants,
+        helperNames: Array.isArray(safe.helperNames) ? safe.helperNames.map(String).filter(Boolean).slice(0,30) : [],
+        courtCount: courtCount,
+        queueLimit: queueLimit,
+        courts: courts,
+        queue: Array.isArray(safe.queue) ? safe.queue : [],
+        participantHistory: Array.isArray(safe.participantHistory) ? safe.participantHistory : [],
+        matchComposer: Array.isArray(safe.matchComposer) && safe.matchComposer.length === 4 ? safe.matchComposer : [null,null,null,null],
+        partnerTeams: Array.isArray(safe.partnerTeams) ? safe.partnerTeams : [],
+        groupPresets: Array.isArray(safe.groupPresets) ? safe.groupPresets : [],
+        groupPresetLimit: groupPresetLimit,
+        recentMatches: Array.isArray(safe.recentMatches) ? safe.recentMatches.slice(0,300) : [],
+        matchSequence: typeof safe.matchSequence === "number" ? safe.matchSequence : 0,
+        courtStats: safe.courtStats && typeof safe.courtStats === "object" ? safe.courtStats : {},
+        gradeMode: safe.gradeMode === "label" ? "label" : "rank",
+        topRestExpanded: !!safe.topRestExpanded
+      };
+    }
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw){
+          state = getInitialState();
+          return;
+        }
+        state = normalizeState(JSON.parse(raw));
+      }catch(e){
+        console.error(e);
+        state = getInitialState();
+      }
+    }
+
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#39;");
+    }
+
+    function getParticipant(id){
+      return state.participants.find(function(p){ return p.id === id; });
+    }
+
+    function getGenderOrder(gender){
+      return gender === "남" ? 1 : 2;
+    }
+
+    function getSortedParticipants(list){
+      const arr = (list || state.participants).slice();
+      arr.sort(function(a,b){
+        const g = gradeOrder[a.grade] - gradeOrder[b.grade];
+        if(g !== 0) return g;
+        const gd = getGenderOrder(a.gender) - getGenderOrder(b.gender);
+        if(gd !== 0) return gd;
+        return a.name.localeCompare(b.name, "ko");
+      });
+      return arr;
+    }
+
+    function getParticipantNumber(id){
+      const sorted = getSortedParticipants(state.participants);
+      const idx = sorted.findIndex(function(p){ return p.id === id; });
+      return idx >= 0 ? idx + 1 : "-";
+    }
+
+    function getGradeBadgeClass(p){
+      return "grade-" + p.grade.replace("+","plus") + " " + (p.gender === "여" ? "female" : "male");
+    }
+
+    function getPoolGradeClass(grade){
+      return "pool-grade-" + grade.replace("+","plus");
+    }
+
+    function getDisplayGradeLabel(grade){
+      if(state.gradeMode === "label" && reverseDescriptiveLabelMap[grade]){
+        return reverseDescriptiveLabelMap[grade];
+      }
+      return grade + "조";
+    }
+
+    function formatTime(iso){
+      if(!iso) return "-";
+      const d = new Date(iso);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const dd = String(d.getDate()).padStart(2,"0");
+      const hh = String(d.getHours()).padStart(2,"0");
+      const mi = String(d.getMinutes()).padStart(2,"0");
+      return yyyy + "-" + mm + "-" + dd + " " + hh + ":" + mi;
+    }
+
+    function minutesBetween(iso){
+      if(!iso) return 0;
+      return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+    }
+
+    function statusLabel(status){
+      if(status === "waiting") return '<span class="status s-waiting">대기</span>';
+      if(status === "queued") return '<span class="status s-queued">예약</span>';
+      if(status === "playing") return '<span class="status s-playing">경기중</span>';
+      return status;
+    }
+
+    function askPassword(message){
+      const v = prompt(message);
+      if(v === null) return false;
+      if(v.trim() !== ADMIN_PASSWORD){
+        alert("비밀번호가 일치하지 않습니다.");
+        return false;
+      }
+      return true;
+    }
+
+    function updateParticipantHistory(name, grade, gender){
+      const cleanName = (name || "").trim();
+      if(!cleanName) return;
+      const idx = state.participantHistory.findIndex(function(item){
+        return item.name === cleanName && item.grade === grade && item.gender === gender;
+      });
+      if(idx >= 0){
+        state.participantHistory[idx].lastUsedAt = now();
+      }else{
+        state.participantHistory.unshift({
+          name: cleanName,
+          grade: grade,
+          gender: gender,
+          lastUsedAt: now()
+        });
+      }
+    }
+
+    function renderGradeInputOptions(){
+      const el = document.getElementById("gradeInput");
+      if(!el) return;
+      if(state.gradeMode === "label"){
+        el.innerHTML =
+          '<option value="advanced">급수자</option>' +
+          '<option value="high">상급자</option>' +
+          '<option value="middle" selected>중급자</option>' +
+          '<option value="beginner">초보자</option>';
+      }else{
+        el.innerHTML =
+          '<option value="S">S조</option>' +
+          '<option value="A+">A+조</option>' +
+          '<option value="A">A조</option>' +
+          '<option value="B+">B+조</option>' +
+          '<option value="B">B조</option>' +
+          '<option value="C+">C+조</option>' +
+          '<option value="C" selected>C조</option>' +
+          '<option value="D+">D+조</option>' +
+          '<option value="D">D조</option>' +
+          '<option value="E+">E+조</option>' +
+          '<option value="E">E조</option>';
+      }
+    }
+
+    function renderGradeFilters(){
+      const gradeFilter = document.getElementById("gradeFilter");
+      const waitingModalGrade = document.getElementById("waitingModalGrade");
+      let html = '<option value="">전체 급수</option>';
+      validGrades.forEach(function(g){
+        html += '<option value="' + g + '">' + getDisplayGradeLabel(g) + '</option>';
+      });
+      if(gradeFilter) gradeFilter.innerHTML = html;
+      if(waitingModalGrade) waitingModalGrade.innerHTML = html;
+    }
+
+    function handleGradeModeChange(){
+      const mode = document.getElementById("gradeModeInput").value;
+      state.gradeMode = mode === "label" ? "label" : "rank";
+      renderGradeInputOptions();
+      renderGradeFilters();
+      saveState();
+      renderAll();
+    }
+
+    function convertInputGradeToInternal(value){
+      if(state.gradeMode === "label"){
+        return descriptiveGradeMap[value] || "C";
+      }
+      return normalizeOldGrade(value);
+    }
+
+    function getPartnerTeamIndex(playerId){
+      const idx = state.partnerTeams.findIndex(function(team){
+        return Array.isArray(team.playerIds) && team.playerIds.indexOf(playerId) >= 0;
+      });
+      return idx >= 0 ? idx + 1 : null;
+    }
+
+    function getPartnerBadgeHtml(playerId){
+      const idx = getPartnerTeamIndex(playerId);
+      if(!idx) return "";
+      return '<span class="partner-badge">파트너' + idx + '</span>';
+    }
+
+    function getNameSuggestions(keyword){
+      const q = (keyword || "").trim().toLowerCase();
+      if(!q) return [];
+      const list = [];
+      const map = new Map();
+
+      state.participantHistory.forEach(function(item){
+        const key = item.name + "|" + item.grade + "|" + item.gender;
+        if(item.name && item.name.toLowerCase().indexOf(q) >= 0 && !map.has(key)){
+          map.set(key, true);
+          list.push(item);
+        }
+      });
+
+      state.participants.forEach(function(p){
+        const key = p.name + "|" + p.grade + "|" + p.gender;
+        if(p.name && p.name.toLowerCase().indexOf(q) >= 0 && !map.has(key)){
+          map.set(key, true);
+          list.push({name:p.name, grade:p.grade, gender:p.gender});
+        }
+      });
+
+      list.sort(function(a,b){
+        const as = a.name.indexOf(keyword) === 0 ? 0 : 1;
+        const bs = b.name.indexOf(keyword) === 0 ? 0 : 1;
+        if(as !== bs) return as - bs;
+        return a.name.localeCompare(b.name,"ko");
+      });
+
+      return list.slice(0,8);
+    }
+
+    function renderNameSuggestions(){
+      const area = document.getElementById("nameSuggestArea");
+      const input = document.getElementById("nameInput");
+      if(!area || !input) return;
+
+      const keyword = input.value.trim();
+      if(!keyword){
+        area.innerHTML = "";
+        return;
+      }
+
+      const suggestions = getNameSuggestions(keyword);
+      if(suggestions.length === 0){
+        area.innerHTML = "";
+        return;
+      }
+
+      let html = '<div class="name-suggestions">';
+      suggestions.forEach(function(item){
+        html += '<div class="suggest-item" data-name="' + escapeHtml(item.name) + '" data-grade="' + escapeHtml(item.grade) + '" data-gender="' + escapeHtml(item.gender) + '">';
+        html += '<div class="suggest-name">' + escapeHtml(item.name) + '</div>';
+        html += '<div class="suggest-meta">';
+        html += '<span class="badge grade-' + item.grade.replace("+","plus") + ' ' + (item.gender==="여"?"female":"male") + '">' + getDisplayGradeLabel(item.grade) + '</span>';
+        html += '<span class="gender">' + escapeHtml(item.gender) + '</span>';
+        html += '</div></div>';
+      });
+      html += '</div>';
+      area.innerHTML = html;
+
+      area.querySelectorAll(".suggest-item").forEach(function(el){
+        el.addEventListener("click", function(){
+          applyNameSuggestion(
+            el.getAttribute("data-name"),
+            el.getAttribute("data-grade"),
+            el.getAttribute("data-gender")
+          );
+        });
+      });
+    }
+
+    function applyNameSuggestion(name, grade, gender){
+      document.getElementById("nameInput").value = name;
+      document.getElementById("genderInput").value = gender;
+      if(["A","B","C","D"].indexOf(grade) >= 0){
+        state.gradeMode = "label";
+        document.getElementById("gradeModeInput").value = "label";
+        renderGradeInputOptions();
+        const map = {A:"advanced",B:"high",C:"middle",D:"beginner"};
+        document.getElementById("gradeInput").value = map[grade] || "middle";
+      }else{
+        state.gradeMode = "rank";
+        document.getElementById("gradeModeInput").value = "rank";
+        renderGradeInputOptions();
+        document.getElementById("gradeInput").value = grade;
+      }
+      document.getElementById("nameSuggestArea").innerHTML = "";
+    }
+
+    function addParticipant(){
+      const name = document.getElementById("nameInput").value.trim();
+      const gender = document.getElementById("genderInput").value;
+      const rawGrade = document.getElementById("gradeInput").value;
+      const grade = convertInputGradeToInternal(rawGrade);
+      if(!name){
+        alert("이름을 입력해주세요.");
+        return;
+      }
+      state.participants.push({
+        id: uid(),
+        name: name,
+        grade: grade,
+        gender: gender,
+        status: "waiting",
+        gamesPlayed: 0,
+        lastStateChange: now(),
+        createdAt: now()
+      });
+      updateParticipantHistory(name, grade, gender);
+      document.getElementById("nameInput").value = "";
+      document.getElementById("nameSuggestArea").innerHTML = "";
+      saveState();
+      renderAll();
+    }
+
+    function addHelperName(){
+      const input = document.getElementById("helperNameInput");
+      const name = input.value.trim();
+      if(!name){
+        alert("이름을 입력해주세요.");
+        return;
+      }
+      if(state.helperNames.indexOf(name) >= 0){
+        alert("이미 등록된 이름입니다.");
+        return;
+      }
+      if(state.helperNames.length >= 30){
+        alert("운영 도우미 이름은 최대 30명까지 등록할 수 있습니다.");
+        return;
+      }
+      state.helperNames.push(name);
+      input.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function removeHelperName(name){
+      state.helperNames = state.helperNames.filter(function(v){ return v !== name; });
+      saveState();
+      renderAll();
+    }
+
+    function removeParticipant(id){
+      const p = getParticipant(id);
+      if(!p) return;
+      if(p.status === "playing"){
+        alert("경기 중인 참가자는 삭제할 수 없습니다.");
+        return;
+      }
+      if(p.status === "queued"){
+        state.queue = state.queue.filter(function(m){
+          return m.players.indexOf(id) === -1;
+        });
+      }
+      state.matchComposer = state.matchComposer.map(function(v){ return v === id ? null : v; });
+      state.partnerTeams = state.partnerTeams.filter(function(team){
+        return !(team.playerIds || []).includes(id);
+      });
+      state.participants = state.participants.filter(function(x){ return x.id !== id; });
+      saveState();
+      renderAll();
+    }
+
+    function clearAllParticipants(){
+      const hasPlaying = state.courts.some(function(c){ return !!c.match; });
+      const hasQueue = state.queue.length > 0;
+      if(hasPlaying || hasQueue){
+        alert("진행 중 경기나 대기열이 남아 있으면 전체 삭제할 수 없습니다.");
+        return;
+      }
+      if(state.participants.length === 0){
+        alert("삭제할 참가자가 없습니다.");
+        return;
+      }
+      if(!askPassword("전체 선수를 삭제하려면 비밀번호를 입력하세요.")) return;
+      state.participants = [];
+      state.matchComposer = [null,null,null,null];
+      state.partnerTeams = [];
+      saveState();
+      renderAll();
+    }
+
+    function resetWholeApp(){
+      if(!askPassword("데이터 리셋을 하려면 비밀번호를 입력하세요.")) return;
+      state = getInitialState();
+      saveState();
+      renderAll();
+    }
+
+    function resetAllWaitingTimes(){
+      if(state.participants.length === 0){
+        alert("초기화할 참가자가 없습니다.");
+        return;
+      }
+      if(!askPassword("대기시간을 초기화하려면 비밀번호를 입력하세요.")) return;
+      const t = now();
+      state.participants.forEach(function(p){
+        if(p.status === "waiting") p.lastStateChange = t;
+      });
+      saveState();
+      renderAll();
+    }
+
+    function resetMatchLogs(){
+      if(!askPassword("경기기록을 초기화하려면 비밀번호를 입력하세요.")) return;
+      state.recentMatches = [];
+      state.courtStats = {};
+      state.matchSequence = 0;
+      saveState();
+      renderAll();
+    }
+
+    function saveCurrentGroup(){
+      const input = document.getElementById("groupNameInput");
+      const name = input.value.trim();
+      if(!name){
+        alert("모임 이름을 입력해주세요.");
+        return;
+      }
+      if(state.participants.length === 0){
+        alert("저장할 참가자 명단이 없습니다.");
+        return;
+      }
+      const data = state.participants.map(function(p){
+        return {name:p.name, grade:p.grade, gender:p.gender};
+      });
+
+      const idx = state.groupPresets.findIndex(function(g){ return g.name === name; });
+      if(idx >= 0){
+        if(!confirm('"' + name + '" 모임이 이미 있습니다. 덮어쓸까요?')) return;
+        state.groupPresets[idx].participants = data;
+        state.groupPresets[idx].updatedAt = now();
+      }else{
+        if(state.groupPresets.length >= state.groupPresetLimit){
+          alert("모임 저장은 최대 " + state.groupPresetLimit + "개까지 가능합니다.");
+          return;
+        }
+        state.groupPresets.push({
+          id: uid(),
+          name: name,
+          participants: data,
+          createdAt: now(),
+          updatedAt: now()
+        });
+      }
+      input.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function loadGroupPreset(groupId){
+      const target = state.groupPresets.find(function(g){ return g.id === groupId; });
+      if(!target){
+        alert("저장된 모임 정보를 찾을 수 없습니다.");
+        return;
+      }
+      if(state.courts.some(function(c){ return !!c.match; }) || state.queue.length > 0){
+        alert("진행 중 경기나 대기열이 있으면 저장된 모임을 불러올 수 없습니다.");
+        return;
+      }
+      if(!confirm('"' + target.name + '" 모임 명단을 불러오시겠습니까?\n현재 참가자 목록은 이 명단으로 교체됩니다.')) return;
+
+      state.participants = target.participants.map(function(item){
+        return {
+          id: uid(),
+          name: item.name,
+          grade: normalizeOldGrade(item.grade),
+          gender: item.gender === "여" ? "여" : "남",
+          status: "waiting",
+          gamesPlayed: 0,
+          lastStateChange: now(),
+          createdAt: now()
+        };
+      });
+      state.matchComposer = [null,null,null,null];
+      state.partnerTeams = [];
+      saveState();
+      renderAll();
+    }
+
+    function deleteGroupPreset(groupId){
+      const target = state.groupPresets.find(function(g){ return g.id === groupId; });
+      if(!target) return;
+      if(!askPassword('"' + target.name + '" 모임 저장 데이터를 삭제하려면 비밀번호를 입력하세요.')) return;
+      if(!confirm('"' + target.name + '" 모임 저장 데이터를 삭제할까요?')) return;
+      state.groupPresets = state.groupPresets.filter(function(g){ return g.id !== groupId; });
+      saveState();
+      renderAll();
+    }
+
+    function changeGroupPresetLimit(value){
+      const limit = Number(value);
+      if([3,4,5,6,7,8,9,10].indexOf(limit) === -1) return;
+      if(limit < state.groupPresets.length){
+        alert("현재 저장된 모임이 " + state.groupPresets.length + "개라서 줄일 수 없습니다.");
+        return;
+      }
+      state.groupPresetLimit = limit;
+      saveState();
+      renderAll();
+    }
+
+    function renderGroupPresets(){
+      const area = document.getElementById("groupPresetArea");
+      const select = document.getElementById("groupPresetLimitSelect");
+      if(select) select.value = String(state.groupPresetLimit);
+      if(!area) return;
+
+      if(state.groupPresets.length === 0){
+        area.innerHTML = '<div class="empty">저장된 모임이 없습니다.</div>';
+        return;
+      }
+
+      let html = "";
+      state.groupPresets.forEach(function(group, index){
+        html += '<div class="queue-box">';
+        html += '<div class="queue-head"><div class="queue-name">' + (index+1) + '. ' + escapeHtml(group.name) + '</div><span class="meta">인원 ' + group.participants.length + '명</span></div>';
+        html += '<div class="meta">최근 저장: ' + formatTime(group.updatedAt) + '</div>';
+        html += '<div class="queue-order">';
+        html += '<button class="btn-primary btn-sm" onclick="loadGroupPreset(\'' + group.id + '\')">불러오기</button>';
+        html += '<button class="btn-danger btn-sm" onclick="deleteGroupPreset(\'' + group.id + '\')">삭제</button>';
+        html += '</div></div>';
+      });
+      area.innerHTML = html;
+    }
+
+    function isParticipantAlreadyComposed(id){
+      return state.matchComposer.indexOf(id) >= 0;
+    }
+
+    function getWaitingParticipantsForComposer(){
+      return getSortedParticipants(state.participants.filter(function(p){
+        return p.status === "waiting" && !isParticipantAlreadyComposed(p.id);
+      }));
+    }
+
+    function findPartnerTeamByPlayerId(playerId){
+      return state.partnerTeams.find(function(team){
+        return Array.isArray(team.playerIds) && team.playerIds.indexOf(playerId) >= 0;
+      }) || null;
+    }
+
+    function getPartnerId(playerId){
+      const team = findPartnerTeamByPlayerId(playerId);
+      if(!team) return null;
+      return team.playerIds.find(function(id){ return id !== playerId; }) || null;
+    }
+
+    function canAutoAssignPartner(partnerId){
+      if(!partnerId) return false;
+      const partner = getParticipant(partnerId);
+      if(!partner) return false;
+      if(partner.status !== "waiting") return false;
+      if(isParticipantAlreadyComposed(partnerId)) return false;
+      return state.matchComposer.indexOf(null) >= 0;
+    }
+
+    function assignParticipantToComposer(id, slotIndex, triggeredByPartner){
+      const p = getParticipant(id);
+      if(!p || p.status !== "waiting") return;
+      if(isParticipantAlreadyComposed(id)) return;
+
+      let target = typeof slotIndex === "number" ? slotIndex : state.matchComposer.indexOf(null);
+      if(target < 0){
+        alert("편성 슬롯 4칸이 모두 찼습니다.");
+        return;
+      }
+
+      state.matchComposer[target] = id;
+
+      if(!triggeredByPartner){
+        const partnerId = getPartnerId(id);
+        if(canAutoAssignPartner(partnerId)){
+          const empty = state.matchComposer.indexOf(null);
+          if(empty >= 0){
+            assignParticipantToComposer(partnerId, empty, true);
+            return;
+          }
+        }
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function removeFromComposer(index){
+      state.matchComposer[index] = null;
+      saveState();
+      renderAll();
+    }
+
+    function resetMatchComposer(){
+      state.matchComposer = [null,null,null,null];
+      saveState();
+      renderAll();
+    }
+
+    function updatePartnerSelects(){
+      const select1 = document.getElementById("partnerPlayer1");
+      const select2 = document.getElementById("partnerPlayer2");
+      if(!select1 || !select2) return;
+
+      const selected1 = select1.value;
+      const selected2 = select2.value;
+      const waiting = getSortedParticipants(state.participants.filter(function(p){
+        return p.status === "waiting";
+      }));
+
+      function buildOptions(current, other){
+        let html = '<option value="">선수 선택</option>';
+        waiting.forEach(function(p){
+          const already = !!findPartnerTeamByPlayerId(p.id);
+          const keepCurrent = p.id === current;
+          const notOther = !other || p.id !== other;
+          if((keepCurrent || !already) && notOther){
+            html += '<option value="' + p.id + '"' + (p.id === current ? ' selected' : '') + '>';
+            html += getParticipantNumber(p.id) + '번 - ' + escapeHtml(p.name) + ' (' + getDisplayGradeLabel(p.grade) + ' / ' + p.gender + ')';
+            html += '</option>';
+          }
+        });
+        return html;
+      }
+
+      select1.innerHTML = buildOptions(selected1, selected2);
+      select2.innerHTML = buildOptions(selected2, selected1);
+    }
+
+    function addPartnerTeam(){
+      const p1 = document.getElementById("partnerPlayer1").value;
+      const p2 = document.getElementById("partnerPlayer2").value;
+      if(!p1 || !p2){
+        alert("파트너 선수 2명을 모두 선택해주세요.");
+        return;
+      }
+      if(p1 === p2){
+        alert("같은 선수를 파트너로 묶을 수 없습니다.");
+        return;
+      }
+      if(state.partnerTeams.length >= 50){
+        alert("파트너 묶음은 최대 50팀까지 가능합니다.");
+        return;
+      }
+      if(findPartnerTeamByPlayerId(p1) || findPartnerTeamByPlayerId(p2)){
+        alert("이미 다른 파트너 팀에 포함된 선수가 있습니다.");
+        return;
+      }
+      state.partnerTeams.push({
+        id: uid(),
+        playerIds: [p1,p2],
+        createdAt: now()
+      });
+      saveState();
+      renderAll();
+    }
+
+    function removePartnerTeam(teamId){
+      state.partnerTeams = state.partnerTeams.filter(function(team){
+        return team.id !== teamId;
+      });
+      saveState();
+      renderAll();
+    }
+
+    function clearPartnerTeams(){
+      if(state.partnerTeams.length === 0){
+        alert("삭제할 파트너 팀이 없습니다.");
+        return;
+      }
+      state.partnerTeams = [];
+      saveState();
+      renderAll();
+    }
+
+    function detectMatchTypeByPlayers(players){
+      const resolved = players.map(function(id){ return getParticipant(id); }).filter(Boolean);
+      if(resolved.length !== 4) return "other";
+      const men = resolved.filter(function(p){ return p.gender === "남"; }).length;
+      const women = resolved.filter(function(p){ return p.gender === "여"; }).length;
+      if(men === 4) return "men";
+      if(women === 4) return "women";
+      if(men === 2 && women === 2) return "mixed";
+      return "other";
+    }
+
+    function getMatchTypeLabel(type){
+      if(type === "men") return "남복";
+      if(type === "women") return "여복";
+      if(type === "mixed") return "혼복";
+      return "전체";
+    }
+
+    function addMatchToQueue(){
+      if(state.queue.length >= state.queueLimit){
+        alert("대기열은 최대 " + state.queueLimit + "경기까지 가능합니다.");
+        return;
+      }
+      const arr = state.matchComposer.filter(Boolean);
+      if(arr.length !== 4){
+        alert("선수 4명을 모두 편성해주세요.");
+        return;
+      }
+      if((new Set(arr)).size !== 4){
+        alert("같은 선수를 중복 편성할 수 없습니다.");
+        return;
+      }
+      for(let i=0;i<arr.length;i++){
+        const p = getParticipant(arr[i]);
+        if(!p || p.status !== "waiting"){
+          alert("대기 상태의 참가자만 편성할 수 있습니다.");
+          return;
+        }
+      }
+
+      const matchNo = (state.matchSequence || 0) + state.queue.length + state.courts.filter(function(c){ return !!c.match; }).length + 1;
+      const type = detectMatchTypeByPlayers(arr);
+
+      state.queue.push({
+        id: uid(),
+        players: arr,
+        createdAt: now(),
+        startedAt: null,
+        courtId: null,
+        plannedLabel: "대기 " + (state.queue.length + 1),
+        matchNo: matchNo,
+        matchType: type,
+        assignedAt: null,
+        playerSnapshot: arr.map(function(id){
+          const p = getParticipant(id);
+          return {
+            id: p.id,
+            no: getParticipantNumber(p.id),
+            name: p.name,
+            grade: p.grade,
+            gender: p.gender
+          };
+        })
+      });
+
+      arr.forEach(function(id){
+        const p = getParticipant(id);
+        if(p){
+          p.status = "queued";
+          p.lastStateChange = now();
+        }
+      });
+
+      state.matchComposer = [null,null,null,null];
+      saveState();
+      renderAll();
+    }
+
+    function getRecommendedCourtForMatch(){
+      const empty = state.courts.filter(function(c){ return !c.match; });
+      if(empty.length === 0) return null;
+      empty.sort(function(a,b){
+        const as = state.courtStats[a.id] || {games:0,lastFinishedAt:null};
+        const bs = state.courtStats[b.id] || {games:0,lastFinishedAt:null};
+        if(as.games !== bs.games) return as.games - bs.games;
+        const at = as.lastFinishedAt ? new Date(as.lastFinishedAt).getTime() : 0;
+        const bt = bs.lastFinishedAt ? new Date(bs.lastFinishedAt).getTime() : 0;
+        return at - bt;
+      });
+      return empty[0];
+    }
+
+    function assignQueuedMatchToCourt(matchId, courtId){
+      const court = state.courts.find(function(c){ return c.id === courtId; });
+      if(!court || court.match){
+        alert("코트를 사용할 수 없습니다.");
+        return;
+      }
+      const idx = state.queue.findIndex(function(m){ return m.id === matchId; });
+      if(idx < 0) return;
+
+      const match = state.queue[idx];
+      match.courtId = courtId;
+      match.startedAt = now();
+      match.assignedAt = now();
+      court.match = match;
+      state.queue.splice(idx,1);
+
+      match.players.forEach(function(id){
+        const p = getParticipant(id);
+        if(p){
+          p.status = "playing";
+          p.lastStateChange = now();
+        }
+      });
+
+      saveState();
+      renderAll();
+    }
+
+    function finishMatch(courtId){
+      const court = state.courts.find(function(c){ return c.id === courtId; });
+      if(!court || !court.match) return;
+
+      const match = court.match;
+      const finishedAt = now();
+      state.matchSequence += 1;
+
+      const snapshot = match.players.map(function(id){
+        const p = getParticipant(id);
+        if(!p) return null;
+        return {
+          id: p.id,
+          no: getParticipantNumber(p.id),
+          name: p.name,
+          grade: p.grade,
+          gender: p.gender
+        };
+      }).filter(Boolean);
+
+      state.recentMatches.unshift({
+        id: uid(),
+        matchId: match.id,
+        matchNo: match.matchNo || state.matchSequence,
+        courtId: court.id,
+        players: match.players.slice(),
+        playerSnapshot: snapshot,
+        createdAt: match.createdAt || null,
+        startedAt: match.startedAt || null,
+        finishedAt: finishedAt,
+        matchType: match.matchType || detectMatchTypeByPlayers(match.players)
+      });
+      state.recentMatches = state.recentMatches.slice(0,300);
+
+      if(!state.courtStats[court.id]){
+        state.courtStats[court.id] = {games:0,lastFinishedAt:null};
+      }
+      state.courtStats[court.id].games += 1;
+      state.courtStats[court.id].lastFinishedAt = finishedAt;
+
+      match.players.forEach(function(id){
+        const p = getParticipant(id);
+        if(p){
+          p.status = "waiting";
+          p.gamesPlayed += 1;
+          p.lastStateChange = finishedAt;
+          updateParticipantHistory(p.name, p.grade, p.gender);
+        }
+      });
+
+      court.match = null;
+      saveState();
+      renderAll();
+    }
+
+    function cancelQueuedMatch(matchId){
+      const idx = state.queue.findIndex(function(m){ return m.id === matchId; });
+      if(idx < 0) return;
+      const match = state.queue[idx];
+      match.players.forEach(function(id){
+        const p = getParticipant(id);
+        if(p){
+          p.status = "waiting";
+          p.lastStateChange = now();
+        }
+      });
+      state.queue.splice(idx,1);
+      saveState();
+      renderAll();
+    }
+
+    function moveQueueUp(index){
+      if(index <= 0 || index >= state.queue.length) return;
+      const temp = state.queue[index-1];
+      state.queue[index-1] = state.queue[index];
+      state.queue[index] = temp;
+      saveState();
+      renderAll();
+    }
+
+    function moveQueueDown(index){
+      if(index < 0 || index >= state.queue.length-1) return;
+      const temp = state.queue[index+1];
+      state.queue[index+1] = state.queue[index];
+      state.queue[index] = temp;
+      saveState();
+      renderAll();
+    }
+
+    function getRecentMatchPenalty(playerId){
+      let penalty = 0;
+      state.recentMatches.forEach(function(match, index){
+        if(Array.isArray(match.players) && match.players.indexOf(playerId) >= 0){
+          penalty += Math.max(1, 6 - index);
+        }
+      });
+      return penalty;
+    }
+
+    function getPairRecentPenalty(id1,id2){
+      let penalty = 0;
+      state.recentMatches.forEach(function(match, index){
+        if(Array.isArray(match.players) && match.players.indexOf(id1) >= 0 && match.players.indexOf(id2) >= 0){
+          penalty += Math.max(1, 8 - index);
+        }
+      });
+      return penalty;
+    }
+
+    function getRecommendationSorted(pool){
+      const arr = pool.slice();
+      arr.sort(function(a,b){
+        const ar = getRecentMatchPenalty(a.id);
+        const br = getRecentMatchPenalty(b.id);
+        if(ar !== br) return ar - br;
+        if(a.gamesPlayed !== b.gamesPlayed) return a.gamesPlayed - b.gamesPlayed;
+        const aw = minutesBetween(a.lastStateChange);
+        const bw = minutesBetween(b.lastStateChange);
+        if(aw !== bw) return bw - aw;
+        return a.name.localeCompare(b.name,"ko");
+      });
+      return arr;
+    }
+
+    function shuffleArray(arr){
+      const copy = arr.slice();
+      for(let i=copy.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        const t = copy[i];
+        copy[i] = copy[j];
+        copy[j] = t;
+      }
+      return copy;
+    }
+
+    function pickRandomRecommendedSet(pool, count, existing){
+      const sorted = getRecommendationSorted(pool);
+      if(sorted.length < count) return [];
+      const windowSize = Math.min(sorted.length, Math.max(count, 8));
+      const candidatePool = sorted.slice(0, windowSize);
+      let best = [];
+      let bestScore = Infinity;
+
+      for(let i=0;i<12;i++){
+        const picked = shuffleArray(candidatePool).slice(0,count);
+        const combined = (existing || []).concat(picked);
+        let score = 0;
+
+        combined.forEach(function(p){
+          score += p.gamesPlayed * 20;
+          score -= minutesBetween(p.lastStateChange);
+          score += getRecentMatchPenalty(p.id) * 15;
+        });
+
+        for(let a=0;a<combined.length;a++){
+          for(let b=a+1;b<combined.length;b++){
+            score += getPairRecentPenalty(combined[a].id, combined[b].id) * 8;
+          }
+        }
+
+        if(score < bestScore){
+          bestScore = score;
+          best = picked;
+        }
+      }
+
+      return best;
+    }
+
+    function getPartnerPlayer(playerId){
+      const partnerId = getPartnerId(playerId);
+      if(!partnerId) return null;
+      return getParticipant(partnerId);
+    }
+
+    function addRecommendedPlayerWithPartner(result, player, waitingPool){
+      if(!player) return;
+      if(result.find(function(p){ return p.id === player.id; })) return;
+      result.push(player);
+
+      const partner = getPartnerPlayer(player.id);
+      if(!partner) return;
+      if(result.length >= 4) return;
+      if(result.find(function(p){ return p.id === partner.id; })) return;
+      if(!waitingPool.find(function(p){ return p.id === partner.id; })) return;
+      result.push(partner);
+    }
+
+    function getRecommendedPlayers(){
+      const fixedIds = state.matchComposer.filter(Boolean);
+      const fixedPlayers = fixedIds.map(function(id){ return getParticipant(id); }).filter(Boolean);
+      const waitingPool = state.participants.filter(function(p){
+        return p.status === "waiting" && fixedIds.indexOf(p.id) === -1;
+      });
+      const need = 4 - fixedPlayers.length;
+      if(need <= 0) return fixedPlayers.slice(0,4);
+
+      const result = fixedPlayers.slice();
+      const base = pickRandomRecommendedSet(waitingPool, need, result);
+      base.forEach(function(player){
+        addRecommendedPlayerWithPartner(result, player, waitingPool);
+      });
+      return result.slice(0,4);
+    }
+
+    function applyRandomMatchUnified(){
+      const rec = getRecommendedPlayers();
+      if(!rec || rec.length < 4){
+        alert("현재 대기 인원으로 랜덤 매칭을 만들 수 없습니다.");
+        return;
+      }
+      state.matchComposer = [rec[0].id, rec[1].id, rec[2].id, rec[3].id];
+      saveState();
+      renderAll();
+    }
+
+    function getComposerDuplicateInfo(){
+      const ids = state.matchComposer.filter(Boolean);
+      if(ids.length < 4) return null;
+
+      let maxOverlap = 0;
+      state.recentMatches.forEach(function(match){
+        const players = Array.isArray(match.players) ? match.players : [];
+        const overlap = ids.filter(function(id){ return players.indexOf(id) >= 0; }).length;
+        if(overlap > maxOverlap) maxOverlap = overlap;
+      });
+
+      if(maxOverlap < 2) return null;
+      if(maxOverlap === 4) return {level:4, text:"이전에 4명이 함께 들어간 멤버가 있습니다."};
+      if(maxOverlap === 3) return {level:3, text:"이전에 3명이 함께 들어간 멤버가 있습니다."};
+      return {level:2, text:"이전에 2명이 함께 들어간 멤버가 있습니다."};
+    }
+
+    function renderComposer(){
+      const area = document.getElementById("composerSlots");
+      let html = "";
+
+      for(let i=0;i<4;i++){
+        const id = state.matchComposer[i];
+        const p = id ? getParticipant(id) : null;
+        html += '<div class="compose-slot">';
+        html += '<div class="slot-title">대기 ' + (state.queue.length+1) + ' · 자리 ' + (i+1) + '</div>';
+        if(p){
+          html += '<div class="slot-filled">';
+          html += '<div style="font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">';
+          html += '<span class="player-no">' + getParticipantNumber(p.id) + '</span>' + escapeHtml(p.name) + ' ' + getPartnerBadgeHtml(p.id);
+          html += '</div>';
+          html += '<div class="chip-row">';
+          html += '<span class="badge ' + getGradeBadgeClass(p) + '">' + getDisplayGradeLabel(p.grade) + '</span>';
+          html += '<span class="gender">' + p.gender + '</span>';
+          html += '<span class="time-badge">' + minutesBetween(p.lastStateChange) + '분</span>';
+          html += '</div>';
+          html += '<button class="btn-danger btn-sm slot-remove" onclick="removeFromComposer(' + i + ')">슬롯 비우기</button>';
+          html += '</div>';
+        }else{
+          html += '<div class="empty">빈 슬롯</div>';
+        }
+        html += '</div>';
+      }
+
+      area.innerHTML = html;
+      const notice = document.getElementById("composerDuplicateNotice");
+      const info = getComposerDuplicateInfo();
+      if(info){
+        notice.innerHTML = '<div class="composer-warning' + (info.level >= 3 ? ' level-' + info.level : '') + '">' + info.text + '</div>';
+      }else{
+        notice.innerHTML = '';
+      }
+    }
+
+    function renderWaitingPool(){
+      const area = document.getElementById("waitingPool");
+      const waiting = getWaitingParticipantsForComposer();
+      if(waiting.length === 0){
+        area.innerHTML = '<div class="empty">편성 가능한 대기 선수가 없습니다.</div>';
+        return;
+      }
+      let html = "";
+      waiting.forEach(function(p){
+        html += '<div class="pool-card ' + getPoolGradeClass(p.grade) + '" data-id="' + p.id + '">';
+        html += '<div class="pool-head"><span class="player-no">' + getParticipantNumber(p.id) + '</span><span>' + escapeHtml(p.name) + '</span>' + getPartnerBadgeHtml(p.id) + '</div>';
+        html += '<div class="pool-meta">';
+        html += '<span class="badge ' + getGradeBadgeClass(p) + '">' + getDisplayGradeLabel(p.grade) + '</span>';
+        html += '<span class="gender">' + p.gender + '</span>';
+        html += '<span class="time-badge">' + minutesBetween(p.lastStateChange) + '분</span>';
+        html += '</div>';
+        html += '<div style="font-size:12px;color:#64748b;margin-top:8px;">누적 게임수: ' + p.gamesPlayed + '</div>';
+        html += '</div>';
+      });
+      area.innerHTML = html;
+      area.querySelectorAll(".pool-card").forEach(function(card){
+        card.addEventListener("click", function(){
+          assignParticipantToComposer(card.getAttribute("data-id"));
+        });
+      });
+    }
+
+    function toggleTopRestAccordion(){
+      state.topRestExpanded = !state.topRestExpanded;
+      saveState();
+      renderTopRestedPlayers();
+    }
+
+    function renderTopRestedPlayers(){
+      const area = document.getElementById("topRestedArea");
+      const content = document.getElementById("topRestContent");
+      const arrow = document.getElementById("topRestArrow");
+      if(!area || !content || !arrow) return;
+
+      if(state.topRestExpanded){
+        content.classList.remove("hidden");
+        arrow.textContent = "▲";
+      }else{
+        content.classList.add("hidden");
+        arrow.textContent = "▼";
+      }
+
+      const waiting = state.participants.filter(function(p){
+        return p.status === "waiting" && state.matchComposer.indexOf(p.id) === -1;
+      });
+
+      waiting.sort(function(a,b){
+        const wd = minutesBetween(b.lastStateChange) - minutesBetween(a.lastStateChange);
+        if(wd !== 0) return wd;
+        if(a.gamesPlayed !== b.gamesPlayed) return a.gamesPlayed - b.gamesPlayed;
+        return a.name.localeCompare(b.name,"ko");
+      });
+
+      const list = waiting.slice(0,8);
+      if(list.length === 0){
+        area.innerHTML = '<div class="empty">현재 대기 중인 선수가 없습니다.</div>';
+        return;
+      }
+
+      let html = "";
+      list.forEach(function(p, index){
+        html += '<div class="top-rest-item">';
+        html += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">';
+        html += '<span class="player-no">' + (index+1) + '</span>';
+        html += '<strong>' + escapeHtml(p.name) + '</strong>';
+        html += getPartnerBadgeHtml(p.id);
+        html += '<span class="badge ' + getGradeBadgeClass(p) + '">' + getDisplayGradeLabel(p.grade) + '</span>';
+        html += '<span class="gender">' + p.gender + '</span>';
+        html += '</div>';
+        html += '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">';
+        html += '<span class="time-badge">' + minutesBetween(p.lastStateChange) + '분</span>';
+        html += '<span class="status s-waiting">게임 ' + p.gamesPlayed + '</span>';
+        html += '</div></div>';
+      });
+      area.innerHTML = html;
+    }
+
+    function renderHelperNames(){
+      const area = document.getElementById("helperNameArea");
+      const quick = document.getElementById("helperQuickArea");
+
+      if(area){
+        if(state.helperNames.length === 0){
+          area.innerHTML = '<div class="empty" style="width:100%;">등록된 운영 도우미 이름이 없습니다.</div>';
+        }else{
+          let html = "";
+          state.helperNames.forEach(function(name){
+            html += '<span class="helper-chip"><span class="helper-badge">도우미</span>' + escapeHtml(name) + '<button class="btn-danger btn-sm" onclick="removeHelperName(\'' + escapeHtml(name) + '\')">삭제</button></span>';
+          });
+          area.innerHTML = html;
+        }
+      }
+
+      if(quick){
+        if(state.helperNames.length === 0){
+          quick.innerHTML = '<div class="empty" style="width:100%;">표시할 이름이 없습니다.</div>';
+        }else{
+          let html = "";
+          state.helperNames.forEach(function(name){
+            html += '<span class="helper-chip"><span class="helper-badge">도우미</span>' + escapeHtml(name) + '</span>';
+          });
+          quick.innerHTML = html;
+        }
+      }
+    }
+
+    function openWaitingPoolModal(){
+      document.getElementById("waitingPoolModal").classList.add("open");
+      renderWaitingPoolModalList();
+    }
+
+    function closeWaitingPoolModal(){
+      document.getElementById("waitingPoolModal").classList.remove("open");
+    }
+
+    function startWaitingModalIdleTimer(){
+      clearTimeout(waitingModalIdleTimer);
+      waitingModalIdleTimer = setTimeout(function(){
+        const modal = document.getElementById("waitingPoolModal");
+        if(modal && !modal.classList.contains("open")){
+          openWaitingPoolModal();
+        }
+      }, WAITING_MODAL_ENABLE_MS);
+    }
+
+    function resetWaitingModalIdleTimer(){
+      startWaitingModalIdleTimer();
+    }
+
+    function bindIdleModalEvents(){
+      ["click","touchstart","keydown","scroll","mousemove"].forEach(function(eventName){
+        document.addEventListener(eventName, function(){
+          resetWaitingModalIdleTimer();
+        }, true);
+      });
+    }
+
+    function renderWaitingPoolModalList(){
+      const area = document.getElementById("waitingPoolModalList");
+      const keyword = document.getElementById("waitingModalSearch").value.trim().toLowerCase();
+      const grade = document.getElementById("waitingModalGrade").value;
+      const gender = document.getElementById("waitingModalGender").value;
+
+      const waiting = getWaitingParticipantsForComposer().filter(function(p){
+        const a = p.name.toLowerCase().indexOf(keyword) >= 0;
+        const b = !grade || p.grade === grade;
+        const c = !gender || p.gender === gender;
+        return a && b && c;
+      });
+
+      if(waiting.length === 0){
+        area.innerHTML = '<div class="empty" style="grid-column:1/-1;">조건에 맞는 대기 선수가 없습니다.</div>';
+        return;
+      }
+
+      let html = "";
+      waiting.forEach(function(p){
+        html += '<div class="modal-player-card ' + getPoolGradeClass(p.grade) + '" data-id="' + p.id + '">';
+        html += '<div class="pool-head"><span class="player-no">' + getParticipantNumber(p.id) + '</span><span>' + escapeHtml(p.name) + '</span>' + getPartnerBadgeHtml(p.id) + '</div>';
+        html += '<div class="pool-meta">';
+        html += '<span class="badge ' + getGradeBadgeClass(p) + '">' + getDisplayGradeLabel(p.grade) + '</span>';
+        html += '<span class="gender">' + p.gender + '</span>';
+        html += '<span class="time-badge">' + minutesBetween(p.lastStateChange) + '분</span>';
+        html += '</div>';
+        html += '<div style="font-size:12px;color:#64748b;margin-top:8px;">누적 게임수: ' + p.gamesPlayed + '</div>';
+        html += '</div>';
+      });
+
+      area.innerHTML = html;
+      area.querySelectorAll(".modal-player-card").forEach(function(card){
+        card.addEventListener("click", function(){
+          assignParticipantToComposer(card.getAttribute("data-id"));
+          renderWaitingPoolModalList();
+        });
+      });
+    }
+
+    function openPlayerDetailModal(playerId){
+      const p = getParticipant(playerId);
+      if(!p) return;
+
+      const recent = state.recentMatches.filter(function(log){
+        return Array.isArray(log.players) && log.players.indexOf(playerId) >= 0;
+      });
+      const latestPlayedAt = recent.length > 0 ? recent[0].finishedAt : null;
+
+      const counter = {};
+      recent.forEach(function(log){
+        (log.playerSnapshot || []).forEach(function(member){
+          if(member.id !== playerId){
+            counter[member.name] = (counter[member.name] || 0) + 1;
+          }
+        });
+      });
+
+      const topPartners = Object.entries(counter).sort(function(a,b){ return b[1]-a[1]; }).slice(0,5);
+
+      let html = '';
+      html += '<div class="large-profile">';
+      html += '<div class="large-profile-name">' + escapeHtml(p.name) + '</div>';
+      html += '<div class="large-profile-meta">';
+      html += '<span class="player-no">' + getParticipantNumber(p.id) + '</span>';
+      html += '<span class="badge ' + getGradeBadgeClass(p) + '">' + getDisplayGradeLabel(p.grade) + '</span>';
+      html += '<span class="gender">' + p.gender + '</span>';
+      html += statusLabel(p.status);
+      html += getPartnerBadgeHtml(p.id);
+      html += '</div>';
+      html += '<div class="large-profile-stats">';
+      html += '<div class="profile-stat"><div class="k">누적 게임 수</div><div class="v">' + p.gamesPlayed + '</div></div>';
+      html += '<div class="profile-stat"><div class="k">현재 대기 시간</div><div class="v">' + (p.status==="waiting" ? minutesBetween(p.lastStateChange) : 0) + '분</div></div>';
+      html += '<div class="profile-stat"><div class="k">최근 경기 종료 시각</div><div class="v" style="font-size:14px;">' + formatTime(latestPlayedAt) + '</div></div>';
+      html += '</div></div>';
+
+      html += '<div class="two-col" style="margin-top:12px;">';
+      html += '<div class="queue-box"><div class="queue-head"><div class="queue-name">최근 함께 나온 선수</div><span class="status s-playing">TOP 5</span></div>';
+      if(topPartners.length){
+        topPartners.forEach(function(item){
+          html += '<div class="meta" style="margin-bottom:8px;">' + escapeHtml(item[0]) + ' · ' + item[1] + '회</div>';
+        });
+      }else{
+        html += '<div class="empty">기록 없음</div>';
+      }
+      html += '</div>';
+
+      html += '<div class="queue-box"><div class="queue-head"><div class="queue-name">최근 출전 경기</div><span class="status s-queued">' + Math.min(recent.length,10) + '건</span></div>';
+      if(recent.length){
+        recent.slice(0,10).forEach(function(log){
+          html += '<div class="meta" style="margin-bottom:10px;">게임 ' + (log.matchNo||"-") + ' · 코트 ' + (log.courtId||"-") + ' · ' + getMatchTypeLabel(log.matchType||"other") + ' · 종료 ' + formatTime(log.finishedAt) + '</div>';
+        });
+      }else{
+        html += '<div class="empty">기록 없음</div>';
+      }
+      html += '</div></div>';
+
+      document.getElementById("playerDetailBody").innerHTML = html;
+      document.getElementById("playerDetailModal").classList.add("open");
+    }
+
+    function closePlayerDetailModal(){
+      document.getElementById("playerDetailModal").classList.remove("open");
+    }
+
+    function renderParticipants(){
+      const tbody = document.getElementById("participantTable");
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const status = document.getElementById("statusFilter").value;
+      const grade = document.getElementById("gradeFilter").value;
+      const gender = document.getElementById("genderFilter").value;
+
+      const rows = getSortedParticipants(state.participants.filter(function(p){
+        const a = p.name.toLowerCase().indexOf(keyword) >= 0;
+        const b = !status || p.status === status;
+        const c = !grade || p.grade === grade;
+        const d = !gender || p.gender === gender;
+        return a && b && c && d;
+      }));
+
+      if(rows.length === 0){
+        tbody.innerHTML = '<tr><td colspan="8"><div class="empty">참가자가 없습니다.</div></td></tr>';
+        return;
+      }
+
+      let html = "";
+      rows.forEach(function(p){
+        html += '<tr>';
+        html += '<td>' + getParticipantNumber(p.id) + '</td>';
+        html += '<td>' + escapeHtml(p.name) + ' ' + getPartnerBadgeHtml(p.id) + '</td>';
+        html += '<td><span class="badge ' + getGradeBadgeClass(p) + '">' + getDisplayGradeLabel(p.grade) + '</span></td>';
+        html += '<td><span class="gender">' + p.gender + '</span></td>';
+        html += '<td>' + statusLabel(p.status) + '</td>';
+        html += '<td>' + p.gamesPlayed + '</td>';
+        html += '<td>' + (p.status==="waiting" ? minutesBetween(p.lastStateChange) : "-") + '</td>';
+        html += '<td><div class="inline-actions">';
+        html += '<button class="btn-secondary btn-sm" onclick="openPlayerDetailModal(\'' + p.id + '\')">상세</button>';
+        html += '<button class="btn-danger btn-sm" onclick="removeParticipant(\'' + p.id + '\')">삭제</button>';
+        html += '</div></td>';
+        html += '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderPartnerTeams(){
+      const area = document.getElementById("partnerArea");
+      const badge = document.getElementById("partnerLimitBadge");
+      badge.textContent = "파트너 " + state.partnerTeams.length + " / 50팀";
+
+      if(state.partnerTeams.length === 0){
+        area.innerHTML = '<div class="empty">등록된 파트너 팀이 없습니다.</div>';
+        return;
+      }
+
+      let html = "";
+      state.partnerTeams.forEach(function(team, index){
+        const p1 = getParticipant(team.playerIds[0]);
+        const p2 = getParticipant(team.playerIds[1]);
+        if(!p1 || !p2) return;
+
+        html += '<div class="queue-box">';
+        html += '<div class="queue-head"><div class="queue-name">파트너 ' + (index+1) + '</div><span class="status s-waiting">묶음</span></div>';
+        html += '<div class="players">';
+        [p1,p2].forEach(function(p){
+          html += '<div class="player-chip">';
+          html += '<div style="font-weight:800;margin-bottom:6px;"><span class="player-no">' + getParticipantNumber(p.id) + '</span>' + escapeHtml(p.name) + ' ' + getPartnerBadgeHtml(p.id) + '</div>';
+          html += '<div class="chip-row">';
+          html += '<span class="badge ' + getGradeBadgeClass(p) + '">' + getDisplayGradeLabel(p.grade) + '</span>';
+          html += '<span class="gender">' + p.gender + '</span>';
+          html += '</div></div>';
+        });
+        html += '</div>';
+        html += '<div class="queue-order"><button class="btn-danger btn-sm" onclick="removePartnerTeam(\'' + team.id + '\')">삭제</button></div>';
+        html += '</div>';
+      });
+
+      area.innerHTML = html;
+    }
+
+    function isRecentlyAssigned(match){
+      if(!match || !match.assignedAt) return false;
+      return Date.now() - new Date(match.assignedAt).getTime() <= JUST_ASSIGNED_HIGHLIGHT_MS;
+    }
+
+    function scheduleCourtHighlightRefresh(){
+      clearTimeout(courtHighlightRefreshTimer);
+
+      const activeAssignedTimes = state.courts
+        .filter(function(c){ return c.match && c.match.assignedAt; })
+        .map(function(c){
+          return new Date(c.match.assignedAt).getTime() + JUST_ASSIGNED_HIGHLIGHT_MS - Date.now();
+        })
+        .filter(function(remain){ return remain > 0; });
+
+      if(activeAssignedTimes.length === 0) return;
+
+      const nextRefreshIn = Math.max(100, Math.min.apply(null, activeAssignedTimes) + 100);
+
+      courtHighlightRefreshTimer = setTimeout(function(){
+        renderCourts();
+        scheduleCourtHighlightRefresh();
+      }, nextRefreshIn);
+    }
+
+    function renderCourts(){
+      const area = document.getElementById("courtArea");
+      document.getElementById("courtCountSelect").value = String(state.courtCount);
+      document.getElementById("queueLimitSelect").value = String(state.queueLimit);
+      document.getElementById("headerSubText").textContent = "개인용 앱 · " + state.courtCount + "코트 · 대기1~대기" + state.queueLimit;
+
+      let html = "";
+      state.courts.forEach(function(court){
+        if(!court.match){
+          html += '<div class="court-box">';
+          html += '<div class="court-head"><div class="court-name">코트 ' + court.id + '</div><span class="status s-waiting">비어 있음</span></div>';
+          html += '<div class="meta">누적 경기 수: ' + ((state.courtStats[court.id] && state.courtStats[court.id].games) || 0) + '</div>';
+          html += '<div class="empty">현재 진행 중인 경기가 없습니다.</div>';
+          html += '</div>';
+          return;
+        }
+
+        const isNew = isRecentlyAssigned(court.match);
+        const players = court.match.players.map(function(id){ return getParticipant(id); }).filter(Boolean);
+
+        html += '<div class="court-box' + (isNew ? ' just-assigned' : '') + '">';
+        html += '<div class="court-head"><div class="court-name">코트 ' + court.id + ' · 게임 ' + (court.match.matchNo || "-") + '</div><span class="status s-playing">경기중</span></div>';
+        html += '<div class="meta">시작 시간: ' + formatTime(court.match.startedAt) + ' · 타입: ' + getMatchTypeLabel(court.match.matchType || "other") + '</div>';
+        html += '<div class="players">';
+        players.forEach(function(p){
+          html += '<div class="player-chip">';
+          html += '<div style="font-weight:800;margin-bottom:6px;"><span class="player-no">' + getParticipantNumber(p.id) + '</span>' + escapeHtml(p.name) + ' ' + getPartnerBadgeHtml(p.id) + (isNew ? ' <span class="new-badge">NEW</span>' : '') + '</div>';
+          html += '<div class="chip-row">';
+          html += '<span class="badge ' + getGradeBadgeClass(p) + '">' + getDisplayGradeLabel(p.grade) + '</span>';
+          html += '<span class="gender">' + p.gender + '</span>';
+          html += '</div></div>';
+        });
+        html += '</div>';
+        html += '<div class="inline-actions"><button class="btn-success" onclick="finishMatch(' + court.id + ')">경기 종료</button></div>';
+        html += '</div>';
+      });
+
+      area.innerHTML = html;
+      scheduleCourtHighlightRefresh();
+    }
+
+    function renderQueue(){
+      const area = document.getElementById("queueArea");
+      document.getElementById("queueLimitBadge").textContent = "대기열 최대 " + state.queueLimit + "경기";
+      document.getElementById("queueSubText").textContent = "대기1 ~ 대기" + state.queueLimit + " / 코트 지정 가능";
+
+      let html = "";
+      for(let i=0;i<state.queueLimit;i++){
+        const match = state.queue[i];
+        if(!match){
+          html += '<div class="queue-box"><div class="queue-head"><div class="queue-name">대기' + (i+1) + '</div><span class="status s-waiting">비어 있음</span></div><div class="empty">등록된 경기가 없습니다.</div></div>';
+          continue;
+        }
+
+        const players = match.players.map(function(id){ return getParticipant(id); }).filter(Boolean);
+        const emptyCourts = state.courts.filter(function(c){ return !c.match; });
+        const recommendedCourt = getRecommendedCourtForMatch();
+
+        html += '<div class="queue-box">';
+        html += '<div class="queue-head"><div class="queue-name">대기' + (i+1) + ' · 게임 ' + (match.matchNo || "-") + '</div><span class="status s-queued">예약</span></div>';
+        html += '<div class="meta">등록 시간: ' + formatTime(match.createdAt) + '</div>';
+        html += '<div class="meta" style="margin-top:4px;">편성 당시 위치: ' + (match.plannedLabel || ("대기 " + (i+1))) + ' · 타입: ' + getMatchTypeLabel(match.matchType || "other") + '</div>';
+        html += '<div class="players">';
+        players.forEach(function(p){
+          html += '<div class="player-chip">';
+          html += '<div style="font-weight:800;margin-bottom:6px;"><span class="player-no">' + getParticipantNumber(p.id) + '</span>' + escapeHtml(p.name) + ' ' + getPartnerBadgeHtml(p.id) + '</div>';
+          html += '<div class="chip-row">';
+          html += '<span class="badge ' + getGradeBadgeClass(p) + '">' + getDisplayGradeLabel(p.grade) + '</span>';
+          html += '<span class="gender">' + p.gender + '</span>';
+          html += '</div></div>';
+        });
+        html += '</div>';
+        html += '<div class="queue-order">';
+        html += '<button class="btn-secondary btn-sm" onclick="moveQueueUp(' + i + ')">↑ 앞으로</button>';
+        html += '<button class="btn-secondary btn-sm" onclick="moveQueueDown(' + i + ')">↓ 뒤로</button>';
+        html += '<button class="btn-danger btn-sm" onclick="cancelQueuedMatch(\'' + match.id + '\')">대기 취소</button>';
+        html += '</div>';
+        html += '<div class="queue-order">';
+        if(recommendedCourt){
+          html += '<button class="btn-warn btn-sm" onclick="assignQueuedMatchToCourt(\'' + match.id + '\',' + recommendedCourt.id + ')">추천 코트 ' + recommendedCourt.id + '</button>';
+        }
+        if(emptyCourts.length){
+          emptyCourts.forEach(function(c){
+            html += '<button class="btn-success btn-sm" onclick="assignQueuedMatchToCourt(\'' + match.id + '\',' + c.id + ')">코트 ' + c.id + ' 배정</button>';
+          });
+        }else{
+          html += '<span class="queue-limit">현재 배정 가능한 빈 코트가 없습니다.</span>';
+        }
+        html += '</div></div>';
+      }
+      area.innerHTML = html;
+    }
+
+    function renderStats(){
+      const area = document.getElementById("statsArea");
+      const playingMatches = state.courts.filter(function(c){ return !!c.match; }).length;
+      const queuedMatches = state.queue.length;
+      const finishedCount = state.matchSequence || 0;
+      const waitingCount = state.participants.filter(function(p){ return p.status==="waiting"; }).length;
+      const queuedCount = state.participants.filter(function(p){ return p.status==="queued"; }).length;
+      const playingCount = state.participants.filter(function(p){ return p.status==="playing"; }).length;
+
+      let html = "";
+      html += '<div class="queue-box">';
+      html += '<div class="queue-head"><div class="queue-name">운영 요약</div><span class="status s-playing">확인용</span></div>';
+      html += '<div class="players">';
+      html += '<div class="player-chip"><div style="font-weight:800;margin-bottom:6px;">현재 진행 경기 수</div><div class="chip-row"><span class="badge" style="background:#2563eb;">' + playingMatches + '경기</span></div></div>';
+      html += '<div class="player-chip"><div style="font-weight:800;margin-bottom:6px;">대기열 경기 수</div><div class="chip-row"><span class="badge" style="background:#f59e0b;">' + queuedMatches + '경기</span></div></div>';
+      html += '<div class="player-chip"><div style="font-weight:800;margin-bottom:6px;">종료된 경기 수</div><div class="chip-row"><span class="badge" style="background:#16a34a;">' + finishedCount + '경기</span></div></div>';
+      html += '<div class="player-chip"><div style="font-weight:800;margin-bottom:6px;">현재 인원 상태</div><div class="chip-row"><span class="status s-waiting">대기 ' + waitingCount + '</span><span class="status s-queued">예약 ' + queuedCount + '</span><span class="status s-playing">경기중 ' + playingCount + '</span></div></div>';
+      html += '</div></div>';
+
+      html += '<div class="queue-box">';
+      html += '<div class="queue-head"><div class="queue-name">코트별 누적 통계</div><span class="status s-queued">누적</span></div>';
+      html += '<div class="players">';
+      state.courts.forEach(function(c){
+        const cs = state.courtStats[c.id] || {games:0,lastFinishedAt:null};
+        html += '<div class="player-chip">';
+        html += '<div style="font-weight:800;margin-bottom:6px;">코트 ' + c.id + '</div>';
+        html += '<div class="chip-row"><span class="badge" style="background:#0f766e;">' + (cs.games || 0) + '경기</span></div>';
+        html += '<div style="font-size:12px;color:#64748b;margin-top:6px;">최근 종료: ' + formatTime(cs.lastFinishedAt) + '</div>';
+        html += '</div>';
+      });
+      html += '</div></div>';
+
+      const limit = Number(document.getElementById("logLimitFilter").value || 20);
+      const playerSearch = document.getElementById("logPlayerSearch").value.trim().toLowerCase();
+      const courtFilter = document.getElementById("logCourtFilter").value;
+      const typeFilter = document.getElementById("logTypeFilter").value;
+
+      let logs = state.recentMatches.slice();
+      if(playerSearch){
+        logs = logs.filter(function(log){
+          return (log.playerSnapshot || []).some(function(p){
+            return String(p.name).toLowerCase().indexOf(playerSearch) >= 0;
+          });
+        });
+      }
+      if(courtFilter){
+        logs = logs.filter(function(log){ return String(log.courtId) === String(courtFilter); });
+      }
+      if(typeFilter){
+        logs = logs.filter(function(log){ return (log.matchType || "other") === typeFilter; });
+      }
+      logs = logs.slice(0, limit);
+
+      if(logs.length){
+        html += '<div class="queue-box">';
+        html += '<div class="queue-head"><div class="queue-name">종료된 경기 로그</div><span class="status s-waiting">' + logs.length + '건 표시</span></div>';
+        logs.forEach(function(log){
+          html += '<div class="player-chip" style="margin-bottom:10px;">';
+          html += '<div style="font-weight:800;margin-bottom:6px;">게임 ' + (log.matchNo||"-") + ' · 코트 ' + (log.courtId||"-") + ' · ' + getMatchTypeLabel(log.matchType||"other") + '</div>';
+          html += '<div style="font-size:12px;color:#64748b;margin-bottom:6px;">시작: ' + formatTime(log.startedAt) + ' / 종료: ' + formatTime(log.finishedAt) + '</div>';
+          html += '<div class="chip-row">';
+          (log.playerSnapshot || []).forEach(function(player){
+            html += '<span class="badge ' + getGradeBadgeClass(player) + '">' + player.no + '번 ' + escapeHtml(player.name) + '</span>';
+          });
+          html += '</div></div>';
+        });
+        html += '</div>';
+      }else{
+        html += '<div class="empty">조건에 맞는 종료 경기 로그가 없습니다.</div>';
+      }
+
+      area.innerHTML = html;
+    }
+
+    function changeCourtCount(value){
+      const count = Number(value);
+      if([2,3,4,5,6,7,8,9,10].indexOf(count) === -1) return;
+
+      if(count < state.courtCount){
+        for(let i=count;i<state.courts.length;i++){
+          if(state.courts[i] && state.courts[i].match){
+            alert("줄어드는 코트에 경기 중인 매치가 있어 변경할 수 없습니다.");
+            return;
+          }
+        }
+        state.courts = state.courts.slice(0,count);
+      }else if(count > state.courtCount){
+        for(let i=state.courtCount+1;i<=count;i++){
+          state.courts.push({id:i,match:null});
+        }
+      }
+
+      state.courtCount = count;
+      saveState();
+      renderAll();
+    }
+
+    function changeQueueLimit(value){
+      const limit = Number(value);
+      if([2,3,4,5,6,7,8,9,10].indexOf(limit) === -1) return;
+      if(limit < state.queue.length){
+        alert("현재 대기열이 " + state.queue.length + "경기라서 줄일 수 없습니다.");
+        return;
+      }
+      state.queueLimit = limit;
+      saveState();
+      renderAll();
+    }
+
+    function downloadBackup(){
+      try{
+        const backup = {
+          app:"badminton-private-app",
+          version:"stable_v1",
+          exportedAt: now(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(backup,null,2)], {type:"application/json;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "badminton_backup_" + new Date().toISOString().slice(0,10) + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }catch(e){
+        console.error(e);
+        alert("백업 파일 생성 중 오류가 발생했습니다.");
+      }
+    }
+
+    function handleBackupImport(file){
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e){
+        try{
+          const parsed = JSON.parse(e.target.result);
+          const rawData = parsed && parsed.data ? parsed.data : parsed;
+          const nextState = normalizeState(rawData);
+          if(!confirm("백업 데이터를 불러오면 현재 데이터가 덮어쓰기 됩니다. 계속할까요?")) return;
+          state = nextState;
+          saveState();
+          renderAll();
+          alert("백업 데이터를 불러왔습니다.");
+        }catch(err){
+          console.error(err);
+          alert("백업 파일을 읽을 수 없습니다. JSON 형식을 확인해주세요.");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function renderAll(){
+      renderGradeInputOptions();
+      renderGradeFilters();
+      renderNameSuggestions();
+      renderTopRestedPlayers();
+      renderHelperNames();
+      renderComposer();
+      renderWaitingPool();
+      renderParticipants();
+      renderPartnerTeams();
+      renderCourts();
+      renderQueue();
+      renderGroupPresets();
+      renderStats();
+      updatePartnerSelects();
+
+      document.getElementById("gradeModeInput").value = state.gradeMode;
+      document.getElementById("courtCountSelect").value = String(state.courtCount);
+      document.getElementById("queueLimitSelect").value = String(state.queueLimit);
+      document.getElementById("groupPresetLimitSelect").value = String(state.groupPresetLimit);
+      document.getElementById("logLimitFilter").value = document.getElementById("logLimitFilter").value || "20";
+
+      if(document.getElementById("waitingPoolModal").classList.contains("open")){
+        renderWaitingPoolModalList();
+      }
+
+      saveState();
+    }
+
+    function bindEvents(){
+      document.getElementById("gradeModeInput").addEventListener("change", handleGradeModeChange);
+      document.getElementById("nameInput").addEventListener("input", renderNameSuggestions);
+      document.getElementById("nameInput").addEventListener("keydown", function(e){
+        if(e.key === "Enter") addParticipant();
+      });
+      document.getElementById("helperNameInput").addEventListener("keydown", function(e){
+        if(e.key === "Enter") addHelperName();
+      });
+      document.getElementById("addParticipantBtn").addEventListener("click", addParticipant);
+      document.getElementById("addHelperBtn").addEventListener("click", addHelperName);
+      document.getElementById("addQueueBtn").addEventListener("click", addMatchToQueue);
+      document.getElementById("resetComposerBtn").addEventListener("click", resetMatchComposer);
+      document.getElementById("randomMatchBtn").addEventListener("click", applyRandomMatchUnified);
+      document.getElementById("openWaitingModalBtn").addEventListener("click", openWaitingPoolModal);
+      document.getElementById("topRestToggleBtn").addEventListener("click", toggleTopRestAccordion);
+
+      document.getElementById("searchInput").addEventListener("input", renderAll);
+      document.getElementById("statusFilter").addEventListener("change", renderAll);
+      document.getElementById("gradeFilter").addEventListener("change", renderAll);
+      document.getElementById("genderFilter").addEventListener("change", renderAll);
+
+      document.getElementById("clearParticipantsBtn").addEventListener("click", clearAllParticipants);
+      document.getElementById("resetWaitingBtn").addEventListener("click", resetAllWaitingTimes);
+      document.getElementById("resetAppBtn").addEventListener("click", resetWholeApp);
+
+      document.getElementById("addPartnerBtn").addEventListener("click", addPartnerTeam);
+      document.getElementById("clearPartnerBtn").addEventListener("click", clearPartnerTeams);
+
+      document.getElementById("saveGroupBtn").addEventListener("click", saveCurrentGroup);
+      document.getElementById("groupPresetLimitSelect").addEventListener("change", function(e){
+        changeGroupPresetLimit(e.target.value);
+      });
+
+      document.getElementById("downloadBackupBtn").addEventListener("click", downloadBackup);
+      document.getElementById("importBackupBtn").addEventListener("click", function(){
+        document.getElementById("backupFileInput").click();
+      });
+      document.getElementById("backupFileInput").addEventListener("change", function(e){
+        const file = e.target.files && e.target.files[0];
+        handleBackupImport(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("courtCountSelect").addEventListener("change", function(e){
+        changeCourtCount(e.target.value);
+      });
+      document.getElementById("queueLimitSelect").addEventListener("change", function(e){
+        changeQueueLimit(e.target.value);
+      });
+
+      document.getElementById("logLimitFilter").addEventListener("change", renderStats);
+      document.getElementById("logPlayerSearch").addEventListener("input", renderStats);
+      document.getElementById("logCourtFilter").addEventListener("change", renderStats);
+      document.getElementById("logTypeFilter").addEventListener("change", renderStats);
+
+      document.getElementById("resetMatchLogsBtn").addEventListener("click", resetMatchLogs);
+      document.getElementById("closePlayerModalBtn").addEventListener("click", closePlayerDetailModal);
+      document.getElementById("closeWaitingModalBtn").addEventListener("click", closeWaitingPoolModal);
+
+      document.getElementById("waitingModalSearch").addEventListener("input", renderWaitingPoolModalList);
+      document.getElementById("waitingModalGrade").addEventListener("change", renderWaitingPoolModalList);
+      document.getElementById("waitingModalGender").addEventListener("change", renderWaitingPoolModalList);
+
+      document.getElementById("partnerPlayer1").addEventListener("change", updatePartnerSelects);
+      document.getElementById("partnerPlayer2").addEventListener("change", updatePartnerSelects);
+
+      document.addEventListener("click", function(e){
+        const suggestArea = document.getElementById("nameSuggestArea");
+        const nameInput = document.getElementById("nameInput");
+        if(suggestArea && !suggestArea.contains(e.target) && e.target !== nameInput){
+          suggestArea.innerHTML = "";
+        }
+        if(e.target === document.getElementById("playerDetailModal")) closePlayerDetailModal();
+        if(e.target === document.getElementById("waitingPoolModal")) closeWaitingPoolModal();
+      });
+
+      bindIdleModalEvents();
+    }
+
+    document.addEventListener("DOMContentLoaded", function(){
+      loadState();
+      bindEvents();
+      renderAll();
+      startWaitingModalIdleTimer();
+    });
+  </script>
+</body>
+</html>
